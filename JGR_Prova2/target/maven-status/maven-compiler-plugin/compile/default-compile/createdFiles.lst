@@ -1,0 +1,10 @@
+com\poo\jgr_prova2\BO\JGR_OficinaBO.class
+com\poo\jgr_prova2\CRUD\JGR_MenuPrincipal.class
+com\poo\jgr_prova2\Models\JGR_Ordem_Servico_Peca.class
+com\poo\jgr_prova2\JGR_Prova2.class
+com\poo\jgr_prova2\Models\JGR_OrdemServico.class
+com\poo\jgr_prova2\Models\JGR_Cliente.class
+com\poo\jgr_prova2\Util\JGR_Conexao.class
+com\poo\jgr_prova2\DAO\JGR_OficinaDAO.class
+com\poo\jgr_prova2\Models\JGR_ItemOrdemServico.class
+com\poo\jgr_prova2\Models\JGR_PecaEstoque.class
