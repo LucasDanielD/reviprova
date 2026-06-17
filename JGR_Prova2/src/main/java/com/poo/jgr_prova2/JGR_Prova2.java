@@ -11,7 +11,7 @@ import java.sql.Connection;
 
 /**
  *
- * @author julig
+ * 
  */
 public class JGR_Prova2 {
 

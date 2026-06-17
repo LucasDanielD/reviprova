@@ -6,7 +6,7 @@ package com.poo.jgr_prova2.Models;
 
 /**
  *
- * @author julig
+ * 
  */
 public class JGR_ItemOrdemServico {
     private JGR_OrdemServico ordemServico;

@@ -4,15 +4,19 @@
  */
 package com.poo.jgr_prova2.Models;
 
-/**
- *
- * @author julig
- */
+import java.util.ArrayList;
+import java.util.List;
+
+
 public class JGR_Cliente {
     private int id;
     private String nome;
     private String cnpj;
-    private JGR_OrdemServico ordem;
+ 
+    private List<JGR_OrdemServico> ordens = new ArrayList<>();
+
+    
+    
 
     public JGR_Cliente(int id, String nome, String cnpj) {
         this.id = id;
@@ -23,6 +27,10 @@ public class JGR_Cliente {
        
     }
 
+     public List<JGR_OrdemServico> getOrdens() { return ordens; }
+     
+     public void setOrdens(List<JGR_OrdemServico> ordens) { this.ordens = ordens; }
+     
     public int getId() {
         return id;
     }

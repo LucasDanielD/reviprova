@@ -10,7 +10,7 @@ import java.sql.SQLException;
 
 /**
  *
- * @author julig
+ * 
  */
 public class JGR_Conexao {
     

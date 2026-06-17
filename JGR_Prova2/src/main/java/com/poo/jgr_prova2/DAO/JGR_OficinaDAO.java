@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  *
- * @author julig
+ * 
  */
 public class JGR_OficinaDAO {
       Connection conn;

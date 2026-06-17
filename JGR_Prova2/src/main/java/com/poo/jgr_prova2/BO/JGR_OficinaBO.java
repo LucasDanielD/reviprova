@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  *
- * @author julig
+ * 
  */
 public class JGR_OficinaBO {
        Connection conn;
@@ -37,39 +37,64 @@ public class JGR_OficinaBO {
          
        return  cDao.listarOsPorCliente(idCliente);
 }
-     public  void aplicarPecaNaOrdem(int idOs,  int idPeca, int qtd) throws SQLException{
-         
-         JGR_ItemOrdemServico ios = new JGR_ItemOrdemServico ();
-            
-         ios.setOrdemServico(cDao.buscarOsPorId(idOs));
-         ios.setPeca(cDao.buscarPecaPorId(idPeca));
-         ios.setQuantidade(qtd);
-         ios.setPrecoUnitarioAplicado(cDao.buscarPecaPorId(idPeca).getPreco_unitario());
-        
-         
-         JGR_PecaEstoque e = new JGR_PecaEstoque();
-          e = cDao.buscarPecaPorId(idPeca);
-          e.setQuantidade_dis(e.getQuantidade_dis()- qtd);
-         
-         JGR_OrdemServico o = new JGR_OrdemServico();
-         o = cDao.buscarOsPorId(idOs);
-         o.setCusto_total(o.getCusto_total()+ (qtd * e.getPreco_unitario()));
-         
-         if(o.getSatus().equals("FECHADA")){
-             System.out.println("Erro a O.S se encontra com o Status fechada");
-             return;
-         }
-         
-         if(!(qtd > 0 &&  qtd <= e.getQuantidade_dis())){
-             System.out.println("Erro  a quantidade não pode ser maior que a quantidade Disponivel");
-             return;
-         }
-         cDao.inserirItemOs(ios); 
-         cDao.atualizarEstoquePeca(e);
-         cDao.atualizarCustoOs(o);
-         System.out.println("Sucesso! Peca aplicada, estoque deduzido e faturamento atualizado.");
-                 
-     }
+     public void aplicarPecaNaOrdem(int idOs, int idPeca, int qtd) throws SQLException {
+    	    
+    	    // ---------------------------------------------------------
+    	    // PASSO 1: BUSCAR OS DADOS (Apenas UMA vez para economizar performance)
+    	    // ---------------------------------------------------------
+    	    JGR_OrdemServico o = cDao.buscarOsPorId(idOs);
+    	    JGR_PecaEstoque e = cDao.buscarPecaPorId(idPeca);
+
+    	    // Dica de segurança extra: Garantir que não vamos ter NullPointerException
+    	    if (o == null || e == null) {
+    	        System.out.println("Erro: Ordem de Serviço ou Peça não encontrada no banco de dados.");
+    	        return; 
+    	    }
+
+    	    // ---------------------------------------------------------
+    	    // PASSO 2: AS VALIDAÇÕES (O "Guarda" trabalha ANTES das alterações) 
+    	    // ---------------------------------------------------------
+    	    // Validação 1: Consulta da OS [cite: 34]
+    	    if(o.getSatus().equalsIgnoreCase("FECHADA")) { 
+    	        // Se o status dela for 'FECHADA', a operação deve ser bloqueada com a mensagem [cite: 35]
+    	        System.out.println("Erro: Esta Ordem de Servico ja foi encerrada e nao pode receber novas pecas.");
+    	        return; // O return encerra o método na hora, impedindo o código de continuar
+    	    }
+    	    
+    	    // Validação 2: Consulta do Estoque [cite: 36]
+    	    if(qtd <= 0 || qtd > e.getQuantidade_dis()) { 
+    	        // Se a quantidade_disponivel for menor que a quantidade solicitada... operação bloqueada com a mensagem [cite: 37]
+    	        System.out.println("Erro: Estoque insuficiente. Temos apenas " + e.getQuantidade_dis() + " unidades disponiveis.");
+    	        return;
+    	    }
+
+    	    // ---------------------------------------------------------
+    	    // PASSO 3: ALTERAÇÕES EM MEMÓRIA (A Matemática) [cite: 38]
+    	    // (O código só chega aqui se passou pelas validações acima)
+    	    // ---------------------------------------------------------
+    	    
+    	    // Configura o item da OS que será salvo na tabela associativa
+    	    JGR_ItemOrdemServico ios = new JGR_ItemOrdemServico();
+    	    ios.setOrdemServico(o);
+    	    ios.setPeca(e);
+    	    ios.setQuantidade(qtd);
+    	    ios.setPrecoUnitarioAplicado(e.getPreco_unitario());
+    	    
+    	    // Atualiza a quantidade da peça
+    	    e.setQuantidade_dis(e.getQuantidade_dis() - qtd);
+    	    
+    	    // Atualiza o custo total da OS
+    	    o.setCusto_total(o.getCusto_total() + (qtd * e.getPreco_unitario()));
+    	    
+    	    // ---------------------------------------------------------
+    	    // PASSO 4: SALVAR NO BANCO (A Atualização Tripla) [cite: 38]
+    	    // ---------------------------------------------------------
+    	    cDao.inserirItemOs(ios);       // 2. Registrar o Histórico em ordem_servico_peca [cite: 41]
+    	    cDao.atualizarEstoquePeca(e);  // 1. Atualizar a Tabela peca_estoque [cite: 40]
+    	    cDao.atualizarCustoOs(o);      // 3. Atualizar a Tabela ordem_servico [cite: 42]
+    	    
+    	    System.out.println("Sucesso! Peca aplicada, estoque deduzido e faturamento atualizado.");
+    	}
      
      
      

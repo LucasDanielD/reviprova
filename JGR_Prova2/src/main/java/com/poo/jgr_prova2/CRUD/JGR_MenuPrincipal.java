@@ -5,13 +5,14 @@
 package com.poo.jgr_prova2.CRUD;
 
 import com.poo.jgr_prova2.BO.JGR_OficinaBO;
+import com.poo.jgr_prova2.Models.JGR_Cliente;
 import com.poo.jgr_prova2.Models.JGR_OrdemServico;
 import java.util.List;
 import java.util.Scanner;
 
 /**
  *
- * @author julig
+ *
  */
 public class JGR_MenuPrincipal {
   
@@ -50,11 +51,23 @@ public class JGR_MenuPrincipal {
 
     private void executarFluxoAplicacaoPeca(Scanner scanner) {
         try {
-            System.out.print("Informe o CNPJ do Cliente: ");
-            String cnpj = scanner.nextLine(); 
-           
-            List<JGR_OrdemServico> ordens = bo.listarOsPorCliente(bo.buscarClientePorCnpj(cnpj).getId());
-            
+        	// No JGR_MenuPrincipal.java
+        	System.out.print("Informe o CNPJ do Cliente: ");
+        	String cnpj = scanner.nextLine(); 
+
+        	// 1. Busca o cliente primeiro
+        	JGR_Cliente cliente = bo.buscarClientePorCnpj(cnpj);
+
+        	// 2. Verifica se o cliente existe
+        	if (cliente == null) {
+        	    System.out.println("Erro: Cliente nao encontrado com este CNPJ.");
+        	    return;
+        	}
+
+        	// 3. Se existir, aí sim busca a lista usando o ID dele
+        	List<JGR_OrdemServico> ordens = bo.listarOsPorCliente(cliente.getId());
+
+        	
             if (ordens.isEmpty()) {
                 System.out.println("Nenhuma Ordem de Servico encontrada para este cliente.");
                 return;
